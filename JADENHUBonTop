@@ -1,0 +1,1178 @@
+--// 👑JADENHUB👑 ANIMATION PACKS
+--// FULL SCRIPT
+--// Main UI = 0.5
+--// Unmain UI = 0.4
+--// Grabbable
+--// Mobile + PC
+--// No cooldown
+--// No forced jump/state
+--// TikTok: lalamojaden
+
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+
+local Player = Players.LocalPlayer
+local PlayerGui = Player:WaitForChild("PlayerGui")
+
+--==================================================
+-- REMOVE OLD GUI
+--==================================================
+
+local Old = PlayerGui:FindFirstChild("JADEN_ANIMATION_PACKS")
+
+if Old then
+	Old:Destroy()
+end
+
+--==================================================
+-- ANIMATION PACKS
+--==================================================
+
+local Packs = {
+
+	["Adidas Sports"] = {
+		Idle = 18537376492,
+		Idle2 = 18537371272,
+		Idle3 = 18537374150,
+		Walk = 18537392113,
+		Run = 18537384940,
+		Jump = 18537380791,
+		Fall = 18537367238,
+		Swim = 18537389531,
+		SwimIdle = 18537387180,
+		Climb = 18537363391
+	},
+
+	["Adidas Community"] = {
+		Idle = 122257458498464,
+		Idle2 = 102357151005774,
+		Idle3 = 89262795687364,
+		Walk = 122150855457006,
+		Run = 82598234841035,
+		Jump = 75290611992385,
+		Fall = 98600215928904,
+		Swim = 133308483266208,
+		SwimIdle = 109346520324160,
+		Climb = 88763136693023
+	},
+
+	["Adidas Aura"] = {
+		Idle = 110211186840347,
+		Idle2 = 114191137265065,
+		Idle3 = 99129837931148,
+		Walk = 83842218823011,
+		Run = 118320322718866,
+		Jump = 109996626521204,
+		Fall = 95603166884636,
+		Swim = 134530128383903,
+		SwimIdle = 94922130551805,
+		Climb = 97824616490448
+	},
+
+	["Bubbly"] = {
+		Idle = 910004836,
+		Idle2 = 910009958,
+		Walk = 910034870,
+		Run = 910025107,
+		Jump = 910016857,
+		Fall = 910001910,
+		Swim = 910028158,
+		SwimIdle = 910030921,
+		Climb = 909997997
+	},
+
+	["Cartoon"] = {
+		Idle = 742637544,
+		Idle2 = 742638445,
+		Walk = 742640026,
+		Run = 742638842,
+		Jump = 742637942,
+		Fall = 742637151,
+		Swim = 742639220,
+		SwimIdle = 742639812,
+		Climb = 742636889
+	},
+
+	["Catwalk Glam"] = {
+		Idle = 133806214992291,
+		Idle2 = 94970088341563,
+		Idle3 = 87105332133518,
+		Walk = 109168724482748,
+		Run = 81024476153754,
+		Jump = 116936326516985,
+		Fall = 92294537340807,
+		Swim = 134591743181628,
+		SwimIdle = 98854111361360,
+		Climb = 119377220967554
+	},
+
+	["Elder"] = {
+		Idle = 845397899,
+		Idle2 = 845400520,
+		Walk = 845403856,
+		Run = 845386501,
+		Jump = 845398858,
+		Fall = 845396048,
+		Swim = 845401742,
+		SwimIdle = 845403127,
+		Climb = 845392038
+	},
+
+	["Levitation"] = {
+		Idle = 616006778,
+		Idle2 = 616008087,
+		Walk = 616013216,
+		Run = 616010382,
+		Jump = 616008936,
+		Fall = 616005863,
+		Swim = 616011509,
+		SwimIdle = 616012453,
+		Climb = 616003713
+	},
+
+	["Superhero"] = {
+		Idle = 616111295,
+		Idle2 = 616113536,
+		Walk = 616122287,
+		Run = 616117076,
+		Jump = 616115533,
+		Fall = 616108001,
+		Swim = 616119360,
+		SwimIdle = 616120861,
+		Climb = 616104706
+	},
+
+	["Toy"] = {
+		Idle = 782841498,
+		Idle2 = 782845736,
+		Walk = 782843345,
+		Run = 782842708,
+		Jump = 782847020,
+		Fall = 782846423,
+		Swim = 782844582,
+		SwimIdle = 782845186,
+		Climb = 782843869
+	},
+
+	["Vampire"] = {
+		Idle = 1083445855,
+		Idle2 = 1083450166,
+		Walk = 1083473930,
+		Run = 1083462077,
+		Jump = 1083455352,
+		Fall = 1083443587,
+		Swim = 1083464683,
+		SwimIdle = 1083467779,
+		Climb = 1083439238
+	},
+
+	["Wicked Popular"] = {
+		Idle = 118832222982049,
+		Idle2 = 76049494037641,
+		Idle3 = 138255200176080,
+		Walk = 92072849924640,
+		Run = 72301599441680,
+		Jump = 104325245285198,
+		Fall = 121152442762481,
+		Swim = 99384245425157,
+		SwimIdle = 113199415118199,
+		Climb = 131326830509784
+	}
+}
+
+--==================================================
+-- ORDER
+--==================================================
+
+local PackOrder = {
+	"Adidas Sports",
+	"Adidas Community",
+	"Adidas Aura",
+	"Bubbly",
+	"Cartoon",
+	"Catwalk Glam",
+	"Elder",
+	"Levitation",
+	"Superhero",
+	"Toy",
+	"Vampire",
+	"Wicked Popular"
+}
+
+--==================================================
+-- VARIABLES
+--==================================================
+
+local SelectedPack = nil
+local Main
+local Mini
+local Search
+local Current
+local List
+
+local Buttons = {}
+
+--==================================================
+-- SET ANIMATION ID
+--==================================================
+
+local function SetID(parent, childName, id)
+
+	if not parent or not id then
+		return
+	end
+
+	local Animation =
+		parent:FindFirstChild(childName)
+
+	if Animation and Animation:IsA("Animation") then
+
+		Animation.AnimationId =
+			"rbxassetid://" .. tostring(id)
+
+	end
+end
+
+--==================================================
+-- APPLY PACK
+--==================================================
+
+local function ApplyPack(packName)
+
+	local Data = Packs[packName]
+
+	if not Data then
+		return
+	end
+
+	local Character = Player.Character
+
+	if not Character then
+		return
+	end
+
+	local Humanoid =
+		Character:FindFirstChildOfClass("Humanoid")
+
+	if not Humanoid then
+		return
+	end
+
+	if Humanoid.RigType ~= Enum.HumanoidRigType.R15 then
+
+		Current.Text =
+			"Current: R15 required"
+
+		return
+	end
+
+	local Animate =
+		Character:FindFirstChild("Animate")
+
+	if not Animate then
+
+		Current.Text =
+			"Current: Animate missing"
+
+		return
+	end
+
+	--================================================
+	-- IDLE
+	--================================================
+
+	local Idle =
+		Animate:FindFirstChild("idle")
+
+	if Idle then
+
+		SetID(
+			Idle,
+			"Animation1",
+			Data.Idle
+		)
+
+		SetID(
+			Idle,
+			"Animation2",
+			Data.Idle2 or Data.Idle
+		)
+
+		if Data.Idle3 then
+
+			SetID(
+				Idle,
+				"Animation3",
+				Data.Idle3
+			)
+
+		end
+	end
+
+	--================================================
+	-- WALK
+	--================================================
+
+	local Walk =
+		Animate:FindFirstChild("walk")
+
+	if Walk then
+
+		SetID(
+			Walk,
+			"WalkAnim",
+			Data.Walk
+		)
+
+	end
+
+	--================================================
+	-- RUN
+	--================================================
+
+	local Run =
+		Animate:FindFirstChild("run")
+
+	if Run then
+
+		SetID(
+			Run,
+			"RunAnim",
+			Data.Run
+		)
+
+	end
+
+	--================================================
+	-- JUMP
+	--================================================
+
+	local Jump =
+		Animate:FindFirstChild("jump")
+
+	if Jump then
+
+		SetID(
+			Jump,
+			"JumpAnim",
+			Data.Jump
+		)
+
+	end
+
+	--================================================
+	-- FALL
+	--================================================
+
+	local Fall =
+		Animate:FindFirstChild("fall")
+
+	if Fall then
+
+		SetID(
+			Fall,
+			"FallAnim",
+			Data.Fall
+		)
+
+	end
+
+	--================================================
+	-- SWIM
+	--================================================
+
+	local Swim =
+		Animate:FindFirstChild("swim")
+
+	if Swim then
+
+		SetID(
+			Swim,
+			"Swim",
+			Data.Swim
+		)
+
+	end
+
+	--================================================
+	-- SWIM IDLE
+	--================================================
+
+	local SwimIdle =
+		Animate:FindFirstChild("swimidle")
+
+	if SwimIdle then
+
+		SetID(
+			SwimIdle,
+			"SwimIdle",
+			Data.SwimIdle
+		)
+
+	end
+
+	--================================================
+	-- CLIMB
+	--================================================
+
+	local Climb =
+		Animate:FindFirstChild("climb")
+
+	if Climb then
+
+		SetID(
+			Climb,
+			"ClimbAnim",
+			Data.Climb
+		)
+
+	end
+
+	--================================================
+	-- IMPORTANT
+	-- DO NOT FORCE HUMANOID STATES
+	--================================================
+
+	SelectedPack = packName
+
+	Current.Text =
+		"Current: " .. packName
+end
+
+--==================================================
+-- RESPAWN
+--==================================================
+
+Player.CharacterAdded:Connect(function()
+
+	task.wait(1)
+
+	if SelectedPack then
+		ApplyPack(SelectedPack)
+	end
+
+end)
+
+--==================================================
+-- SCREEN GUI
+--==================================================
+
+local Gui =
+	Instance.new("ScreenGui")
+
+Gui.Name =
+	"JADEN_ANIMATION_PACKS"
+
+Gui.ResetOnSpawn = false
+
+Gui.IgnoreGuiInset = true
+
+Gui.ZIndexBehavior =
+	Enum.ZIndexBehavior.Sibling
+
+Gui.Parent = PlayerGui
+
+--==================================================
+-- MAIN
+--==================================================
+
+Main =
+	Instance.new("Frame")
+
+Main.Name = "Main"
+
+Main.AnchorPoint =
+	Vector2.new(0.5, 0.5)
+
+Main.Position =
+	UDim2.new(0.5, 0, 0.5, 0)
+
+Main.Size =
+	UDim2.new(0, 675, 0, 620)
+
+Main.BackgroundColor3 =
+	Color3.fromRGB(12, 12, 12)
+
+Main.BorderSizePixel = 0
+
+Main.Active = true
+
+Main.Parent = Gui
+
+local MainCorner =
+	Instance.new("UICorner")
+
+MainCorner.CornerRadius =
+	UDim.new(0, 16)
+
+MainCorner.Parent = Main
+
+local MainStroke =
+	Instance.new("UIStroke")
+
+MainStroke.Color =
+	Color3.fromRGB(45, 45, 45)
+
+MainStroke.Thickness = 2
+
+MainStroke.Parent = Main
+
+--==================================================
+-- MAIN SCALE 0.5
+--==================================================
+
+local MainScale =
+	Instance.new("UIScale")
+
+MainScale.Scale = 0.5
+
+MainScale.Parent = Main
+
+--==================================================
+-- HEADER
+--==================================================
+
+local Header =
+	Instance.new("Frame")
+
+Header.Size =
+	UDim2.new(1, 0, 0, 70)
+
+Header.BackgroundTransparency = 1
+
+Header.Active = true
+
+Header.Parent = Main
+
+--==================================================
+-- TITLE
+--==================================================
+
+local Title =
+	Instance.new("TextLabel")
+
+Title.BackgroundTransparency = 1
+
+Title.Position =
+	UDim2.new(0, 24, 0, 8)
+
+Title.Size =
+	UDim2.new(0, 350, 0, 38)
+
+Title.Font =
+	Enum.Font.GothamBold
+
+Title.Text =
+	"Animation Packs"
+
+Title.TextColor3 =
+	Color3.fromRGB(245, 245, 245)
+
+Title.TextSize = 25
+
+Title.TextXAlignment =
+	Enum.TextXAlignment.Left
+
+Title.Parent = Header
+
+--==================================================
+-- TIKTOK
+--==================================================
+
+local TikTok =
+	Instance.new("TextLabel")
+
+TikTok.BackgroundTransparency = 1
+
+TikTok.Position =
+	UDim2.new(0, 25, 0, 43)
+
+TikTok.Size =
+	UDim2.new(0, 250, 0, 20)
+
+TikTok.Font =
+	Enum.Font.Gotham
+
+TikTok.Text =
+	"TikTok: lalamojaden"
+
+TikTok.TextColor3 =
+	Color3.fromRGB(105, 105, 105)
+
+TikTok.TextSize = 12
+
+TikTok.TextXAlignment =
+	Enum.TextXAlignment.Left
+
+TikTok.Parent = Header
+
+--==================================================
+-- MINIMIZE
+--==================================================
+
+local Minimize =
+	Instance.new("TextButton")
+
+Minimize.BackgroundTransparency = 1
+
+Minimize.Position =
+	UDim2.new(1, -125, 0, 10)
+
+Minimize.Size =
+	UDim2.new(0, 45, 0, 40)
+
+Minimize.Font =
+	Enum.Font.GothamBold
+
+Minimize.Text = "-"
+
+Minimize.TextColor3 =
+	Color3.fromRGB(240, 240, 240)
+
+Minimize.TextSize = 27
+
+Minimize.AutoButtonColor = false
+
+Minimize.Parent = Header
+
+--==================================================
+-- CLOSE
+--==================================================
+
+local Close =
+	Instance.new("TextButton")
+
+Close.BackgroundTransparency = 1
+
+Close.Position =
+	UDim2.new(1, -70, 0, 10)
+
+Close.Size =
+	UDim2.new(0, 45, 0, 40)
+
+Close.Font =
+	Enum.Font.GothamBold
+
+Close.Text = "X"
+
+Close.TextColor3 =
+	Color3.fromRGB(220, 65, 65)
+
+Close.TextSize = 24
+
+Close.AutoButtonColor = false
+
+Close.Parent = Header
+
+--==================================================
+-- CURRENT
+--==================================================
+
+Current =
+	Instance.new("TextLabel")
+
+Current.BackgroundTransparency = 1
+
+Current.Position =
+	UDim2.new(0, 24, 0, 78)
+
+Current.Size =
+	UDim2.new(1, -48, 0, 35)
+
+Current.Font =
+	Enum.Font.Gotham
+
+Current.Text =
+	"Current: (none)"
+
+Current.TextColor3 =
+	Color3.fromRGB(175, 175, 175)
+
+Current.TextSize = 18
+
+Current.TextXAlignment =
+	Enum.TextXAlignment.Left
+
+Current.Parent = Main
+
+--==================================================
+-- SEARCH
+--==================================================
+
+Search =
+	Instance.new("TextBox")
+
+Search.Position =
+	UDim2.new(0, 24, 0, 120)
+
+Search.Size =
+	UDim2.new(1, -48, 0, 60)
+
+Search.BackgroundColor3 =
+	Color3.fromRGB(34, 34, 34)
+
+Search.BorderSizePixel = 0
+
+Search.ClearTextOnFocus = false
+
+Search.Font =
+	Enum.Font.Gotham
+
+Search.PlaceholderText =
+	"Search animation pack..."
+
+Search.PlaceholderColor3 =
+	Color3.fromRGB(110, 110, 110)
+
+Search.Text = ""
+
+Search.TextColor3 =
+	Color3.fromRGB(240, 240, 240)
+
+Search.TextSize = 18
+
+Search.TextXAlignment =
+	Enum.TextXAlignment.Center
+
+Search.Parent = Main
+
+local SearchCorner =
+	Instance.new("UICorner")
+
+SearchCorner.CornerRadius =
+	UDim.new(0, 15)
+
+SearchCorner.Parent = Search
+
+--==================================================
+-- CONTAINER
+--==================================================
+
+local Container =
+	Instance.new("Frame")
+
+Container.Position =
+	UDim2.new(0, 24, 0, 195)
+
+Container.Size =
+	UDim2.new(1, -48, 1, -215)
+
+Container.BackgroundColor3 =
+	Color3.fromRGB(23, 23, 23)
+
+Container.BorderSizePixel = 0
+
+Container.Parent = Main
+
+local ContainerCorner =
+	Instance.new("UICorner")
+
+ContainerCorner.CornerRadius =
+	UDim.new(0, 18)
+
+ContainerCorner.Parent = Container
+
+--==================================================
+-- SCROLLING FRAME
+--==================================================
+
+List =
+	Instance.new("ScrollingFrame")
+
+List.Position =
+	UDim2.new(0, 15, 0, 15)
+
+List.Size =
+	UDim2.new(1, -30, 1, -30)
+
+List.BackgroundTransparency = 1
+
+List.BorderSizePixel = 0
+
+List.ScrollBarThickness = 8
+
+List.ScrollBarImageColor3 =
+	Color3.fromRGB(130, 130, 130)
+
+List.AutomaticCanvasSize =
+	Enum.AutomaticSize.Y
+
+List.CanvasSize =
+	UDim2.new(0, 0, 0, 0)
+
+List.Parent = Container
+
+local Layout =
+	Instance.new("UIListLayout")
+
+Layout.Padding =
+	UDim.new(0, 12)
+
+Layout.HorizontalAlignment =
+	Enum.HorizontalAlignment.Center
+
+Layout.SortOrder =
+	Enum.SortOrder.LayoutOrder
+
+Layout.Parent = List
+
+local Padding =
+	Instance.new("UIPadding")
+
+Padding.PaddingTop =
+	UDim.new(0, 5)
+
+Padding.PaddingBottom =
+	UDim.new(0, 12)
+
+Padding.Parent = List
+
+--==================================================
+-- CREATE PACK BUTTON
+--==================================================
+
+local function CreateButton(packName)
+
+	local Button =
+		Instance.new("TextButton")
+
+	Button.Name =
+		packName:gsub("%s+", "")
+
+	Button.Size =
+		UDim2.new(1, -5, 0, 64)
+
+	Button.BackgroundColor3 =
+		Color3.fromRGB(47, 47, 47)
+
+	Button.BorderSizePixel = 0
+
+	Button.AutoButtonColor = false
+
+	Button.Font =
+		Enum.Font.GothamBold
+
+	Button.Text =
+		packName
+
+	Button.TextColor3 =
+		Color3.fromRGB(245, 245, 245)
+
+	Button.TextSize = 19
+
+	Button.Parent = List
+
+	local Corner =
+		Instance.new("UICorner")
+
+	Corner.CornerRadius =
+		UDim.new(0, 15)
+
+	Corner.Parent = Button
+
+	table.insert(
+		Buttons,
+		{
+			Name = packName,
+			Button = Button
+		}
+	)
+
+	-- NO COOLDOWN
+	Button.Activated:Connect(function()
+
+		ApplyPack(packName)
+
+		for _, Info in ipairs(Buttons) do
+
+			if Info.Name == packName then
+
+				Info.Button.BackgroundColor3 =
+					Color3.fromRGB(72, 72, 72)
+
+			else
+
+				Info.Button.BackgroundColor3 =
+					Color3.fromRGB(47, 47, 47)
+
+			end
+
+		end
+
+	end)
+end
+
+--==================================================
+-- CREATE ONLY REMAINING PACKS
+--==================================================
+
+for _, packName in ipairs(PackOrder) do
+
+	if Packs[packName] then
+		CreateButton(packName)
+	end
+
+end
+
+--==================================================
+-- SEARCH
+--==================================================
+
+Search:GetPropertyChangedSignal("Text"):Connect(function()
+
+	local Query =
+		Search.Text:lower()
+
+	for _, Info in ipairs(Buttons) do
+
+		local Name =
+			Info.Name:lower()
+
+		if Query == "" then
+
+			Info.Button.Visible = true
+
+		elseif string.find(
+			Name,
+			Query,
+			1,
+			true
+		) then
+
+			Info.Button.Visible = true
+
+		else
+
+			Info.Button.Visible = false
+
+		end
+
+	end
+
+	List.CanvasPosition =
+		Vector2.new(0, 0)
+
+end)
+
+--==================================================
+-- UNMAIN UI
+--==================================================
+
+Mini =
+	Instance.new("TextButton")
+
+Mini.Name =
+	"Unmain"
+
+Mini.AnchorPoint =
+	Vector2.new(0, 0.5)
+
+Mini.Position =
+	UDim2.new(0, 25, 0.5, 0)
+
+Mini.Size =
+	UDim2.new(0, 90, 0, 90)
+
+Mini.BackgroundColor3 =
+	Color3.fromRGB(24, 24, 24)
+
+Mini.BorderSizePixel = 0
+
+Mini.Text = "👑"
+
+Mini.TextSize = 34
+
+Mini.AutoButtonColor = false
+
+Mini.Visible = false
+
+Mini.Active = true
+
+Mini.Parent = Gui
+
+local MiniCorner =
+	Instance.new("UICorner")
+
+MiniCorner.CornerRadius =
+	UDim.new(1, 0)
+
+MiniCorner.Parent = Mini
+
+local MiniStroke =
+	Instance.new("UIStroke")
+
+MiniStroke.Color =
+	Color3.fromRGB(55, 55, 55)
+
+MiniStroke.Thickness = 2
+
+MiniStroke.Parent = Mini
+
+--==================================================
+-- UNMAIN SCALE 0.4
+--==================================================
+
+local MiniScale =
+	Instance.new("UIScale")
+
+MiniScale.Scale = 0.4
+
+MiniScale.Parent = Mini
+
+--==================================================
+-- MAIN / UNMAIN
+--==================================================
+
+local function HideMain()
+
+	Main.Visible = false
+	Mini.Visible = true
+
+end
+
+local function ShowMain()
+
+	Main.Visible = true
+	Mini.Visible = false
+
+end
+
+Minimize.Activated:Connect(HideMain)
+Close.Activated:Connect(HideMain)
+
+Mini.Activated:Connect(ShowMain)
+
+--==================================================
+-- DRAG MAIN
+--==================================================
+
+local Dragging = false
+local DragStart
+local StartPosition
+
+Header.InputBegan:Connect(function(input)
+
+	if input.UserInputType ==
+		Enum.UserInputType.MouseButton1
+		or input.UserInputType ==
+		Enum.UserInputType.Touch then
+
+		Dragging = true
+
+		DragStart =
+			input.Position
+
+		StartPosition =
+			Main.Position
+
+		input.Changed:Connect(function()
+
+			if input.UserInputState ==
+				Enum.UserInputState.End then
+
+				Dragging = false
+
+			end
+
+		end)
+
+	end
+
+end)
+
+UIS.InputChanged:Connect(function(input)
+
+	if not Dragging then
+		return
+	end
+
+	if input.UserInputType ==
+		Enum.UserInputType.MouseMovement
+		or input.UserInputType ==
+		Enum.UserInputType.Touch then
+
+		local Delta =
+			input.Position - DragStart
+
+		Main.Position = UDim2.new(
+			StartPosition.X.Scale,
+			StartPosition.X.Offset + Delta.X,
+			StartPosition.Y.Scale,
+			StartPosition.Y.Offset + Delta.Y
+		)
+
+	end
+
+end)
+
+--==================================================
+-- DRAG UNMAIN
+--==================================================
+
+local MiniDragging = false
+local MiniDragStart
+local MiniStartPosition
+
+Mini.InputBegan:Connect(function(input)
+
+	if input.UserInputType ==
+		Enum.UserInputType.MouseButton1
+		or input.UserInputType ==
+		Enum.UserInputType.Touch then
+
+		MiniDragging = true
+
+		MiniDragStart =
+			input.Position
+
+		MiniStartPosition =
+			Mini.Position
+
+		input.Changed:Connect(function()
+
+			if input.UserInputState ==
+				Enum.UserInputState.End then
+
+				MiniDragging = false
+
+			end
+
+		end)
+
+	end
+
+end)
+
+UIS.InputChanged:Connect(function(input)
+
+	if not MiniDragging then
+		return
+	end
+
+	if input.UserInputType ==
+		Enum.UserInputType.MouseMovement
+		or input.UserInputType ==
+		Enum.UserInputType.Touch then
+
+		local Delta =
+			input.Position - MiniDragStart
+
+		Mini.Position = UDim2.new(
+			MiniStartPosition.X.Scale,
+			MiniStartPosition.X.Offset + Delta.X,
+			MiniStartPosition.Y.Scale,
+			MiniStartPosition.Y.Offset + Delta.Y
+		)
+
+	end
+
+end)
+
+print("======================================")
+print("👑JADENHUB👑 ANIMATION PACKS")
+print("Removed: Knight, Zombie, Stylish, Robot, Pirate, Ninja, Astronaut")
+print("Main UI = 0.5")
+print("Unmain UI = 0.4")
+print("No cooldown")
+print("TikTok: lalamojaden")
+print("======================================")
